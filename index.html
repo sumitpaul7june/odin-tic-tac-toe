@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="player-container">
+            <form>
+                <div class="player-group">
+                    <label for="player-one">Player X </label>
+                    <input type="text" name="playerone" id="player-one" placeholder="Your Name" required>
+                </div>
+                
+                <div class="player-group">
+                    <label for="player-two">Player Y </label>
+                    <input type="text" name="playertwo" id="player-two" placeholder="Opponent Name" required>
+                </div>
+                
+                <div class="action-btn-group">
+                    <button  type="submit"  class="start-btn">Start Game</button>
+                    <button  type="button"  class="reset-btn">Reset Game</button>
+                </div>
+               
+            </form>
+        </div>
+
+        <div class="tic-tac-toe-container">
+            <div class="boxes" id="1"><button ></button></div>
+            <div class="boxes" id="2"><button ></button></div>
+            <div class="boxes" id="3"><button ></button></div>
+            <div class="boxes" id="4"><button ></button></div>
+            <div class="boxes" id="5"><button ></button></div>
+            <div class="boxes" id="6"><button ></button></div>
+            <div class="boxes" id="7"><button ></button></div>
+            <div class="boxes" id="8"><button ></button></div>
+            <div class="boxes" id="9"><button ></button></div>
+        </div>
+
+        <div class="winner-container">
+            <h3 id="winner-text"></h3>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

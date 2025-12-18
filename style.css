@@ -1,0 +1,135 @@
+*
+{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.container
+{
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    
+    align-items: center;
+    gap: 1rem;
+   
+}
+
+.player-container
+{
+    width: 100%;
+    padding-top: 20px;
+    box-shadow: 0px 0.5px 5px 0.1px black;
+   
+}
+
+form
+{
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid black;
+    font-size: 1.6rem;
+    justify-content: center;
+    align-items: center;
+    gap: 1.8rem;
+
+}
+
+.player-group
+{
+    display: flex;
+    gap: 3rem;
+}
+
+.player-group input
+{
+    height: 2rem;
+    font-size: 1.4rem;
+    padding: 10px;
+    border-radius: 10px;
+}
+.action-btn-group
+{
+    display: flex;
+    gap: 2.5rem;
+    padding-bottom: 10px;
+}
+.action-btn-group button
+{
+    height: 40px;
+    width: 130px;
+    font-size: 1.2rem;
+    border-radius: 10px;
+    cursor: pointer;
+    background-color: rgb(239, 239, 239);
+   
+ 
+
+}
+
+
+.tic-tac-toe-container
+{
+    border: 2px solid black;
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-template-rows: repeat(3, 120px);
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    border-radius: 20px;
+    background-color: aqua;
+    
+
+    
+}
+
+
+.boxes:nth-child(-n + 3) button
+{
+    border-top: none;
+}
+
+.boxes:nth-child(3n - 2) button
+{
+    border-left: none;
+}
+
+.boxes:nth-child(3n) button
+{
+    border-right: none;
+}
+
+.boxes:nth-last-child(-n + 3) button
+{
+    border-bottom: none;
+   
+}
+
+
+
+.tic-tac-toe-container button
+{
+    height: 120px;
+    width: 120px;
+    
+    font-size: 3rem;
+    color: black;
+    display: block;
+    background: transparent;
+   
+}
+
+.tic-tac-toe-container button:hover
+{
+    background-color: gray;
+}
+
+.tic-tac-toe-container button:disabled
+{
+    background-color: rgb(113, 113, 155);
+    background: transparent;
+    border-color: black;
+    
+}
