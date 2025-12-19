@@ -1,16 +1,18 @@
-
-// Gameboard
-
-const gameboard = (function () {
+// GAMEBOARD
+const gameboard = (function ()
+{
     const board = [];
 
-    function initBoard() {
+    function initBoard()
+    {
         board.length = 0;
         board.push(...Array(9).fill(''));
     }
 
-    function update(pos, move) {
-        const index = Number(pos) - 1;
+    function update(pos, move)
+    {
+        const index = Number(pos);
+
         if (index < 0 || index >= board.length) return false;
         if (board[index] !== '') return false;
 
@@ -18,8 +20,10 @@ const gameboard = (function () {
         return true;
     }
 
-    function checkWinning() {
-        const winningIndexes = [
+    function checkWinning()
+    {
+        const winningIndexes =
+        [
             [0, 1, 2],
             [3, 4, 5],
             [6, 7, 8],
@@ -27,16 +31,19 @@ const gameboard = (function () {
             [1, 4, 7],
             [2, 5, 8],
             [0, 4, 8],
-            [2, 4, 6],
+            [2, 4, 6]
         ];
 
-        for (const [a, b, c] of winningIndexes) {
-            if (board[a] && board[a] === board[b] && board[b] === board[c]) {
-                return board[a]; 
+        for (const [a, b, c] of winningIndexes)
+        {
+            if (board[a] && board[a] === board[b] && board[b] === board[c])
+            {
+                return board[a];
             }
         }
 
-        if (board.every(cell => cell !== '')) {
+        if (board.every(cell => cell !== ''))
+        {
             return 'Draw';
         }
 
@@ -47,161 +54,185 @@ const gameboard = (function () {
 })();
 
 
-
-// Player Factory
-
-const personProto = {
-    getMove() {
-        return this.move;
-    },
-    getPlayerName() {
-        return this.name;
-    }
-};
-
-function createPerson(name, move) {
-    const person = Object.create(personProto);
-    person.name = name;
-    person.move = move;
-    return person;
+// PLAYER FACTORY
+function createPerson(name, move)
+{
+    return { name, move };
 }
 
 
-
-// Game Controller
-
-const gameController = (function () {
+// GAME CONTROLLER
+const gameController = (function ()
+{
     let players = [];
     let currentPlayer = null;
 
-    function initGame(playerName1, playerName2) {
-        const player1 = createPerson(playerName1, 'x');
-        const player2 = createPerson(playerName2, 'o');
-        players = [player1, player2];
+    function initGame(p1, p2)
+    {
+        players =
+        [
+            createPerson(p1, 'x'),
+            createPerson(p2, 'o')
+        ];
+
         currentPlayer = players[0];
         gameboard.initBoard();
     }
 
-    function resetGame() {
+    function resetGame()
+    {
         players = [];
         currentPlayer = null;
         gameboard.initBoard();
     }
 
-    function shiftTurn() {
+    function shiftTurn()
+    {
         currentPlayer =
-            currentPlayer === players[0] ? players[1] : players[0];
+            currentPlayer === players[0]
+                ? players[1]
+                : players[0];
     }
 
-    function takeTurn(position) {
-        if (!currentPlayer) {
-            return { status: 'error' };
-        }
+    function takeTurn(position)
+    {
+        if (!currentPlayer) return 'Error';
 
-        const move = currentPlayer.getMove();
-        const success = gameboard.update(position, move);
+        const success =
+            gameboard.update(position, currentPlayer.move);
 
-        if (!success) {
-            return { status: 'error' };
-        }
+        if (!success) return 'Error';
 
         const result = gameboard.checkWinning();
 
-        if (result === 'Draw') {
-            return {
-                status: 'draw',
-                mark: move
-            };
-        }
-
-        if (result) {
-            return {
-                status: 'winner',
-                winner: currentPlayer.getPlayerName(),
-                mark: move
-            };
-        }
+        if (result === 'Draw') return 'Draw';
+        if (result) return 'Win';
 
         shiftTurn();
-
-        return {
-            status: 'continue',
-            mark: move,
-            nextPlayer: currentPlayer.getPlayerName()
-        };
+        return 'Continue';
     }
 
-    return { initGame, resetGame, takeTurn };
+    function getCurrentPlayer()
+    {
+        return currentPlayer;
+    }
+
+    return { initGame, resetGame, takeTurn, getCurrentPlayer };
 })();
 
 
-// Display Controller
-
-const displayController = (function () {
+// DISPLAY CONTROLLER
+const displayController = (function ()
+{
     const startBtn = document.querySelector('.start-btn');
     const resetBtn = document.querySelector('.reset-btn');
     const form = document.querySelector('form');
-    const buttons = document.querySelectorAll('.boxes button');
-    const boardContainer = document.querySelector('.tic-tac-toe-container');
-    const winnerText = document.querySelector('#winner-text');
+    const boxes =
+        document.querySelectorAll('.tic-tac-toe-container button');
+    const boardContainer =
+        document.querySelector('.tic-tac-toe-container');
+    const winnerText =
+        document.querySelector('.winner-text');
+    const playerTurnIndicator =
+        document.querySelector('.player-turn-indicator');
 
     let gameStarted = false;
 
-    // Start Game
-    form.addEventListener('submit', (e) => {
+    // Disable board initially
+    boxes.forEach(btn => btn.disabled = true);
+
+    // START GAME
+    form.addEventListener('submit', (e) =>
+    {
         e.preventDefault();
 
-        const playerName1 = document.querySelector('#player-one').value;
-        const playerName2 = document.querySelector('#player-two').value;
+        const p1 = document.querySelector('#player-one').value;
+        const p2 = document.querySelector('#player-two').value;
 
-        gameController.initGame(playerName1, playerName2);
+        gameController.initGame(p1, p2);
+
+        const currentPlayer = gameController.getCurrentPlayer().name;
+
+        playerTurnIndicator.textContent = `TURN: ${currentPlayer.toUpperCase()}`;
+
+        winnerText.textContent = '';
         gameStarted = true;
         startBtn.disabled = true;
+
+        // Enable board
+        boxes.forEach(btn => btn.disabled = false);
     });
 
-    // Reset Game
-    resetBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-
+    // RESET GAME
+    resetBtn.addEventListener('click', () =>
+    {
         form.reset();
         startBtn.disabled = false;
         gameStarted = false;
-        winnerText.textContent = '';
 
-        buttons.forEach(btn => {
-            btn.textContent = '';
-            btn.disabled = false;
-        });
+        resetBoardUI();
+
+        winnerText.textContent = '';
+        playerTurnIndicator.textContent = '';
 
         gameController.resetGame();
     });
 
-    // Board Click 
-    boardContainer.addEventListener('click', (e) => {
+    // BOARD CLICK
+    boardContainer.addEventListener('click', (e) =>
+    {
         if (!gameStarted) return;
 
         const button = e.target.closest('button');
         if (!button || button.disabled) return;
 
-        const box = button.closest('.boxes');
-        const position = Number(box.id);
+        const position = Number(button.dataset.cell);
+
+        const currentPlayer = gameController.getCurrentPlayer();
 
         const result = gameController.takeTurn(position);
-        if (result.status === 'error') return;
 
-        button.textContent = result.mark;
-        button.disabled = true;
+        if (result === 'Error') return;
 
-        if (result.status === 'winner') {
-            gameStarted = false;
-            winnerText.textContent = `${result.status.toUpperCase()} is ${result.winner.toUpperCase()}`;
-            
-        }
-
-        if (result.status === 'draw') {
-            gameStarted = false;
-            winnerText.textContent = result.status.toUpperCase();
-            
-        }
+        renderToScreen(button, currentPlayer.move);
+        handleGameResult(result, currentPlayer.name);
     });
+
+    function disableBoardUI()
+    {
+        boxes.forEach(btn => btn.disabled = true);
+    }
+
+    function resetBoardUI()
+    {
+        boxes.forEach(btn =>
+        {
+            btn.textContent = '';
+            btn.disabled = true;
+        });
+    }
+
+    function handleGameResult(result, playerName)
+    {
+        if (result === 'Continue')
+        {
+            const nextPlayer = gameController.getCurrentPlayer().name;
+            playerTurnIndicator.textContent = `TURN: ${nextPlayer.toUpperCase()}`;
+            return;
+        }
+
+        gameStarted = false;
+        disableBoardUI();
+
+        winnerText.textContent = result === 'Draw' ? 'DRAW' : `WINNER: ${playerName.toUpperCase()}`;
+    }
 })();
+
+
+// RENDER MOVE
+function renderToScreen(button, move)
+{
+    
+    button.textContent = move.toUpperCase();
+    button.disabled = true;
+}
