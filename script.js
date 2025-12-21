@@ -1,26 +1,26 @@
-// GAMEBOARD
-const gameboard = (function ()
+// GAMEBOARD CLASS
+class Gameboard
 {
-    const board = [];
-
-    function initBoard()
+    #board = [];
+    
+    initBoard()
     {
-        board.length = 0;
-        board.push(...Array(9).fill(''));
+        this.#board.length = 0;
+        this.#board.push(...Array(9).fill(''));
     }
 
-    function update(pos, move)
+    update(pos, move)
     {
         const index = Number(pos);
 
-        if (index < 0 || index >= board.length) return false;
-        if (board[index] !== '') return false;
+        if (index < 0 || index >= this.#board.length) return false;
+        if (this.#board[index] !== '') return false;
 
-        board[index] = move;
+        this.#board[index] = move;
         return true;
     }
 
-    function checkWinning()
+    checkWinning()
     {
         const winningIndexes =
         [
@@ -36,13 +36,13 @@ const gameboard = (function ()
 
         for (const [a, b, c] of winningIndexes)
         {
-            if (board[a] && board[a] === board[b] && board[b] === board[c])
+            if (this.#board[a] && this.#board[a] === this.#board[b] && this.#board[b] === this.#board[c])
             {
-                return board[a];
+                return this.#board[a];
             }
         }
 
-        if (board.every(cell => cell !== ''))
+        if (this.#board.every(cell => cell !== ''))
         {
             return 'Draw';
         }
@@ -50,15 +50,21 @@ const gameboard = (function ()
         return null;
     }
 
-    return { initBoard, update, checkWinning };
-})();
 
-
-// PLAYER FACTORY
-function createPerson(name, move)
-{
-    return { name, move };
 }
+
+// PERSON CLASS
+class Person
+{
+    name;
+    move;
+    constructor(name, move)
+    {
+        this.name = name;
+        this.move = move;
+    }
+}
+
 
 
 // GAME CONTROLLER
@@ -66,13 +72,15 @@ const gameController = (function ()
 {
     let players = [];
     let currentPlayer = null;
+    const gameboard = new Gameboard();
 
     function initGame(p1, p2)
     {
+       
         players =
         [
-            createPerson(p1, 'x'),
-            createPerson(p2, 'o')
+            new Person(p1, 'x'),
+            new Person(p2, 'o')
         ];
 
         currentPlayer = players[0];
